@@ -53,6 +53,11 @@ $items = [
         'visible' => $connecte,
     ],
     [
+        'label'   => Icon::svg('download') . ' Téléchargements',
+        'url'     => ['/admin/telechargement/index'],
+        'visible' => $connecte,
+    ],
+    [
         'label'   => Icon::svg('history') . ' Logs',
         'url'     => ['/admin/log/index'],
         'visible' => $connecte,

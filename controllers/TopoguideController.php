@@ -11,6 +11,7 @@ use app\components\pdf\TopoguideServiceWeasy;
 use app\components\pdf\TopoguideServicePrince;
 use app\components\cache\TopoguideCacheService;
 use app\components\map\StaticMapService;
+use app\models\DownloadLog;
 
 class TopoguideController extends Controller
 {
@@ -100,6 +101,9 @@ class TopoguideController extends Controller
 
         Yii::$app->response->headers->set('Content-Length', (string)strlen($content));
         Yii::$app->response->content = $content;
+
+        DownloadLog::record($cacheId, $lang, $format);
+
         Yii::$app->response->send();
         Yii::$app->end();
     }
