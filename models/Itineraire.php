@@ -40,7 +40,7 @@ class Itineraire extends ActiveRecord
               'label', 'thematique', 'type_cible', 'type_public',
               'zonemontagne', 'qualification', 'paysage_dominant'], 'safe'],
             [['homologue_ffr', 'alerte', 'is_active'], 'boolean'],
-            [['created_at', 'updated_at', 'deleted_at', 'date_maj', 'extraction_date'], 'safe'],
+            [['created_at', 'updated_at', 'source_updated_at', 'deleted_at', 'date_maj'], 'safe'],
         ];
     }
 

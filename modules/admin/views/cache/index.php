@@ -64,11 +64,12 @@ $this->params['breadcrumbs'][] = $this->title;
         <h2 class="section-title"><?= Icon::svg('info-circle') ?> Cycle de vie des fiches</h2>
         <p>Deux vérifications <strong>indépendantes</strong> sont effectuées à chaque requête :</p>
         <ol>
-            <li><code>is_active = 0</code> <strong>ou</strong> <code>deleted_at IS NOT NULL</code> → HTTP 404 + purge du cache (quel que soit <code>updated_at</code>).</li>
-            <li><code>updated_at</code> postérieur à <code>generated_at</code> (meta fichier) → régénération (indépendamment de <code>is_active</code>).</li>
+            <li><code>is_active = 0</code> <strong>ou</strong> <code>deleted_at IS NOT NULL</code> → HTTP 404 + purge du cache (quel que soit <code>source_updated_at</code>).</li>
+            <li><code>source_updated_at</code> (date de modification côté Tourinsoft) postérieur à <code>generated_at</code> (meta fichier) → régénération (indépendamment de <code>is_active</code>).</li>
         </ol>
         <p class="text-body-secondary mb-0">
-            <code>updated_at</code> n'est <strong>pas</strong> mis à jour lors d'une dépublication — seulement lors d'un changement de contenu ou d'une republication.
+            <code>source_updated_at</code> ne change que si le contenu a réellement été modifié dans Tourinsoft.
+            <code>updated_at</code> (heure d'import locale) n'est <strong>pas</strong> utilisé pour la détection de changement.
         </p>
     </section>
 </div>

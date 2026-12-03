@@ -46,24 +46,24 @@ class TopoguideCacheService
         return is_array($data) ? $data : null;
     }
 
-    public function writeMeta(string $lang, string $syndicId, string $updatedAt): void
+    public function writeMeta(string $lang, string $syndicId, string $sourceUpdatedAt): void
     {
         $this->ensureDir($lang);
         file_put_contents($this->getMetaPath($lang, $syndicId), json_encode([
-            'generated_at' => date('Y-m-d H:i:s'),
-            'updated_at'   => $updatedAt,
+            'generated_at'      => date('Y-m-d H:i:s'),
+            'source_updated_at' => $sourceUpdatedAt,
         ]));
     }
 
     // Returns true when the cache file must be regenerated.
-    // updated_at is NOT updated on deactivation — so this check is fully independent
-    // of the is_active/deleted_at check done by the caller.
-    public function isCacheStale(array $meta, ?string $updatedAt): bool
+    // Compares source_updated_at (Tourinsoft-side date) against generated_at.
+    // Fully independent of the is_active/deleted_at check done by the caller.
+    public function isCacheStale(array $meta, ?string $sourceUpdatedAt): bool
     {
-        if ($updatedAt === null) {
+        if ($sourceUpdatedAt === null) {
             return false;
         }
-        return $updatedAt > ($meta['generated_at'] ?? '');
+        return $sourceUpdatedAt > ($meta['generated_at'] ?? '');
     }
 
     public function hasFile(string $lang, string $syndicId, string $ext): bool

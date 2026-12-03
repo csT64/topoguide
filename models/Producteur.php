@@ -28,7 +28,7 @@ class Producteur extends ActiveRecord
             [['telephone'], 'string', 'max' => 20],
             [['source_group_id'], 'integer'],
             [['is_active'], 'boolean'],
-            [['extraction_date', 'deleted_at', 'created_at', 'updated_at'], 'safe'],
+            [['deleted_at', 'created_at', 'updated_at', 'source_updated_at'], 'safe'],
             [['logoFile'], 'file', 'skipOnEmpty' => true, 'extensions' => 'png,jpg,jpeg,gif,svg,webp'],
         ];
     }

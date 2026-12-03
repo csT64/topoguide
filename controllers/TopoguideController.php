@@ -61,7 +61,7 @@ class TopoguideController extends Controller
         $meta       = $cache->readMeta($lang, $cacheId);
         $needsRegen = ($meta === null)
             || !$cache->hasFile($lang, $cacheId, $format)
-            || $cache->isCacheStale($meta, $iti->updated_at);
+            || $cache->isCacheStale($meta, $iti->source_updated_at);
 
         if ($needsRegen) {
             $itiFr = $lang !== 'fr' ? Itineraire::findFr($id) : null;
@@ -84,7 +84,7 @@ class TopoguideController extends Controller
 
             $cache->writeFile($lang, $cacheId, $format, $content);
             // Méta commune aux deux formats — écrite après chaque regénération
-            $cache->writeMeta($lang, $cacheId, $iti->updated_at ?? date('Y-m-d H:i:s'));
+            $cache->writeMeta($lang, $cacheId, $iti->source_updated_at ?? date('Y-m-d H:i:s'));
         }
 
         $content = $cache->readFile($lang, $cacheId, $format);
