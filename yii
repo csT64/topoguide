@@ -8,8 +8,15 @@
  * @license https://www.yiiframework.com/license/
  */
 
-defined('YII_DEBUG') or define('YII_DEBUG', true);
-defined('YII_ENV') or define('YII_ENV', 'dev');
+$_envLocal = __DIR__ . '/config/env-local.php';
+$_envOverride = file_exists($_envLocal) ? require $_envLocal : [];
+$_envAliases = ['development' => 'dev', 'production' => 'prod', 'testing' => 'test'];
+$_rawEnv = $_envOverride['env'] ?? 'dev';
+$_env = $_envAliases[$_rawEnv] ?? $_rawEnv;
+
+defined('YII_DEBUG') or define('YII_DEBUG', $_envOverride['debug'] ?? ($_env === 'dev'));
+defined('YII_ENV')   or define('YII_ENV', $_env);
+unset($_envLocal, $_envOverride, $_envAliases, $_rawEnv, $_env);
 
 require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/vendor/yiisoft/yii2/Yii.php';
