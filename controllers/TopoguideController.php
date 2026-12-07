@@ -26,6 +26,13 @@ class TopoguideController extends Controller
         return $iti;
     }
 
+    private function ensureCarte(Itineraire $iti): void
+    {
+        if (!$iti->hasCarteCache()) {
+            (new StaticMapService())->generate($iti);
+        }
+    }
+
     private function validateLang(string $lang): void
     {
         if (!in_array($lang, ['fr', 'en', 'es'], true)) {
@@ -66,10 +73,7 @@ class TopoguideController extends Controller
         if ($needsRegen) {
             $itiFr = $lang !== 'fr' ? Itineraire::findFr($id) : null;
 
-            // Carte statique requise pour le PDF
-            if (!$iti->hasCarteCache()) {
-                (new StaticMapService())->generate($iti);
-            }
+            $this->ensureCarte($iti);
 
             $engine = Yii::$app->params['pdfEngine'] ?? 'weasyprint';
             $svc = $engine === 'prince'
@@ -140,6 +144,8 @@ class TopoguideController extends Controller
         $iti   = $this->loadItineraire($id);
         $itiFr = $lang !== 'fr' ? Itineraire::findFr($id) : null;
 
+        $this->ensureCarte($iti);
+
         $engine = Yii::$app->params['pdfEngine'] ?? 'weasyprint';
         $svc = $engine === 'prince'
             ? new TopoguideServicePrince($iti, $lang, $itiFr)
@@ -153,6 +159,7 @@ class TopoguideController extends Controller
         Yii::$app->language = $lang;
         $iti   = $this->loadItineraire($id);
         $itiFr = $lang !== 'fr' ? Itineraire::findFr($id) : null;
+        $this->ensureCarte($iti);
         (new TopoguideServiceWeasy($iti, $lang, $itiFr))->generate();
     }
 
@@ -162,6 +169,7 @@ class TopoguideController extends Controller
         Yii::$app->language = $lang;
         $iti   = $this->loadItineraire($id);
         $itiFr = $lang !== 'fr' ? Itineraire::findFr($id) : null;
+        $this->ensureCarte($iti);
         (new TopoguideServicePrince($iti, $lang, $itiFr))->generate();
     }
 
