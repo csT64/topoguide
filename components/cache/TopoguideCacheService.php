@@ -102,6 +102,11 @@ class TopoguideCacheService
         foreach (['fr', 'en', 'es'] as $lang) {
             $this->purge($lang, $syndicId);
         }
+        // La carte statique est partagée entre toutes les langues — supprimée ici seulement
+        $cartePath = Yii::getAlias(Yii::$app->params['pathCacheGmap']) . '/' . $syndicId . '.jpg';
+        if (file_exists($cartePath)) {
+            @unlink($cartePath);
+        }
     }
 
     public function countCachedFiles(): array

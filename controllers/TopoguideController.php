@@ -26,9 +26,9 @@ class TopoguideController extends Controller
         return $iti;
     }
 
-    private function ensureCarte(Itineraire $iti): void
+    private function ensureCarte(Itineraire $iti, bool $force = false): void
     {
-        if (!$iti->hasCarteCache()) {
+        if ($force || !$iti->hasCarteCache()) {
             (new StaticMapService())->generate($iti);
         }
     }
@@ -73,7 +73,7 @@ class TopoguideController extends Controller
         if ($needsRegen) {
             $itiFr = $lang !== 'fr' ? Itineraire::findFr($id) : null;
 
-            $this->ensureCarte($iti);
+            $this->ensureCarte($iti, $needsRegen);
 
             $engine = Yii::$app->params['pdfEngine'] ?? 'weasyprint';
             $svc = $engine === 'prince'
