@@ -1,7 +1,9 @@
 <?php
 
+use app\helpers\Icon;
 use app\widgets\ActiveForm;
 use yii\helpers\Html;
+use yii\helpers\Url;
 
 /** @var app\models\Itineraire $model */
 /** @var yii\web\View $this */
@@ -18,7 +20,16 @@ $form = ActiveForm::begin();
                 <div class="col-12"><?= $form->field($model, 'id')->textInput(['readonly' => !$model->isNewRecord]) ?></div>
                 <div class="col-12"><?= $form->field($model, 'titre_2')->textInput() ?></div>
                 <div class="col-12"><?= $form->field($model, 'raison_sociale')->textInput() ?></div>
-                <div class="col-12"><?= $form->field($model, 'auteur')->textInput(['placeholder' => 'ID producteur']) ?></div>
+                <div class="col-12">
+                    <?= $form->field($model, 'auteur')->textInput(['placeholder' => 'ID producteur']) ?>
+                    <?php if ($model->auteur && $model->producteur): ?>
+                        <div class="form-text mt-n2 mb-2">
+                            <?= Icon::svg('building-community', ['class' => 'icone-xs']) ?>
+                            <?= Html::encode($model->producteur->raison_sociale) ?>
+                            — <?= Html::a('Voir la fiche producteur', Url::to(['/admin/producteur/update', 'id' => $model->auteur]), ['class' => 'link-secondary', 'target' => '_blank']) ?>
+                        </div>
+                    <?php endif ?>
+                </div>
                 <div class="col-md-6"><?= $form->field($model, 'code_insee')->textInput() ?></div>
                 <div class="col-md-6"><?= $form->field($model, 'commune_depart')->textInput() ?></div>
                 <div class="col-12"><?= $form->field($model, 'commune_arrivee')->textInput() ?></div>

@@ -25,7 +25,7 @@ class Producteur extends ActiveRecord
             [['syndic_object_id', 'raison_sociale', 'adresse_1', 'adresse_2', 'adresse_3', 'url'], 'string', 'max' => 255],
             [['code_postal'], 'string', 'max' => 10],
             [['commune'], 'string', 'max' => 64],
-            [['telephone'], 'string', 'max' => 20],
+            [['telephone'], 'string'],
             [['source_group_id'], 'integer'],
             [['is_active'], 'boolean'],
             [['deleted_at', 'created_at', 'updated_at', 'source_updated_at'], 'safe'],
