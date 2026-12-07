@@ -74,7 +74,16 @@ class ProducteurController extends Controller
             mkdir($dir, 0775, true);
         }
 
-        $model->logoFile->saveAs($dir . $model->getLogoFilename());
+        if (!is_writable($dir)) {
+            Yii::$app->session->addFlash('danger', 'Impossible d\'enregistrer le logo : le répertoire web/producteur/ n\'est pas accessible en écriture par le serveur web. Vérifiez les droits (chown www-data:projetweb + chmod 775).');
+            $model->logoFile = null;
+            return;
+        }
+
+        if (!$model->logoFile->saveAs($dir . $model->getLogoFilename())) {
+            Yii::$app->session->addFlash('danger', 'L\'enregistrement du fichier logo a échoué.');
+        }
+        $model->logoFile = null;
     }
 
     private function findModel(string $id): Producteur

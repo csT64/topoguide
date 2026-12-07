@@ -19,9 +19,11 @@ Config : `/etc/apache2/sites-available/topoguide-local.conf`
 
 Groupe `projetweb` (contient `www-data` + `triton`).
 ```bash
-sudo chown -R www-data:projetweb /home/srv/topoguide/web/assets /home/srv/topoguide/runtime
-sudo chmod -R 775 /home/srv/topoguide/web/assets /home/srv/topoguide/runtime
+sudo chown -R www-data:projetweb /home/srv/topoguide/web/assets /home/srv/topoguide/web/producteur /home/srv/topoguide/runtime
+sudo chmod -R 775 /home/srv/topoguide/web/assets /home/srv/topoguide/web/producteur /home/srv/topoguide/runtime
 ```
+
+> `web/producteur/` contient les logos des producteurs (offices de tourisme). Le répertoire est versionné en git (fichiers PNG inclus) mais doit être accessible en écriture par `www-data` pour permettre l'upload depuis l'interface admin.
 
 ## Git
 
