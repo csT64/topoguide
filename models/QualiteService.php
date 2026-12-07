@@ -46,6 +46,7 @@ class QualiteService
                 $this->sectionContenu($totalFr),
                 $this->sectionMultilingue($totalFr, $totalEn, $totalEs),
                 $this->sectionProducteurs($totalProd),
+                $this->sectionCache(),
             ],
         ];
     }
@@ -238,6 +239,95 @@ class QualiteService
                     "telephone IS NULL OR telephone = ''", $totalProd),
                 $this->tableCheck('producteur', 'URL absente', 'info',
                     "url IS NULL OR url = ''", $totalProd),
+            ],
+        ];
+    }
+
+    private function sectionCache(): array
+    {
+        $cache    = new \app\components\cache\TopoguideCacheService();
+        $cacheDir = Yii::getAlias(Yii::$app->params['pathCacheGmap'] ?? '@runtime/cache-gmap');
+
+        // Index BDD fr : syndic_object_id → row  +  id → row
+        $frRows = $this->db->createCommand(
+            'SELECT id, syndic_object_id, is_active, deleted_at, source_updated_at FROM fr'
+        )->queryAll();
+
+        $frBySyndic = [];
+        $frById     = [];
+        foreach ($frRows as $row) {
+            if ($row['syndic_object_id']) {
+                $frBySyndic[$row['syndic_object_id']] = $row;
+            }
+            $frById[$row['id']] = $row;
+        }
+
+        $orphans      = [];  // en cache mais absent de la BDD
+        $inactifs     = [];  // en cache mais is_active=0 ou deleted_at défini
+        $perimes      = [];  // source_updated_at > generated_at
+        $sansCarte    = 0;
+        $avecCarte    = 0;
+
+        $dir       = $cache->getDir('fr');
+        $metaFiles = glob($dir . '/*.meta') ?: [];
+        $totalMeta = count($metaFiles);
+        foreach ($metaFiles as $metaFile) {
+            $syndicId = basename($metaFile, '.meta');
+            $meta     = json_decode(file_get_contents($metaFile), true) ?: [];
+            $row      = $frBySyndic[$syndicId] ?? $frById[$syndicId] ?? null;
+
+            if ($row === null) {
+                $orphans[] = $syndicId;
+            } elseif (!$row['is_active'] || $row['deleted_at'] !== null) {
+                $inactifs[] = $syndicId;
+            } elseif ($row['source_updated_at'] &&
+                      $row['source_updated_at'] > ($meta['generated_at'] ?? '')) {
+                $perimes[] = $syndicId;
+            }
+
+            if (file_exists($cacheDir . '/' . $syndicId . '.jpg')) {
+                $avecCarte++;
+            } else {
+                $sansCarte++;
+            }
+        }
+
+        return [
+            'title'  => 'Cache PDF/HTML',
+            'icone'  => 'archive',
+            'checks' => [
+                [
+                    'label'    => 'Entrées orphelines (fiche absente de la BDD)',
+                    'severity' => 'error',
+                    'count'    => count($orphans),
+                    'pct'      => $totalMeta > 0 ? round(100 * count($orphans) / $totalMeta, 1) : 0,
+                    'sample'   => array_slice($orphans, 0, 5),
+                    'note'     => 'Fichier cache présent mais fiche introuvable en base — à purger',
+                ],
+                [
+                    'label'    => 'Cache de fiches inactives ou supprimées',
+                    'severity' => 'warning',
+                    'count'    => count($inactifs),
+                    'pct'      => $totalMeta > 0 ? round(100 * count($inactifs) / $totalMeta, 1) : 0,
+                    'sample'   => array_slice($inactifs, 0, 5),
+                    'note'     => 'is_active = 0 ou deleted_at défini — purgeable via le bouton ci-dessous',
+                ],
+                [
+                    'label'    => 'Cache périmé (fiche modifiée côté Tourinsoft)',
+                    'severity' => 'info',
+                    'count'    => count($perimes),
+                    'pct'      => $totalMeta > 0 ? round(100 * count($perimes) / $totalMeta, 1) : 0,
+                    'sample'   => array_slice($perimes, 0, 5),
+                    'note'     => 'source_updated_at > generated_at — le PDF sera regénéré au prochain accès',
+                ],
+                [
+                    'label'    => 'Fiches en cache sans carte statique associée',
+                    'severity' => 'info',
+                    'count'    => $sansCarte,
+                    'pct'      => $totalMeta > 0 ? round(100 * $sansCarte / $totalMeta, 1) : 0,
+                    'sample'   => [],
+                    'note'     => "$totalMeta fiches en cache — $avecCarte avec carte, $sansCarte sans",
+                ],
             ],
         ];
     }

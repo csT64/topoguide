@@ -58,6 +58,10 @@ $pctEs = $overview['pctEs'];
         </div>
         <div class="page-header-actions">
             <?= Html::a(Icon::svg('refresh') . ' Actualiser', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+            <?= Html::beginForm(['purge-obsoletes'], 'post', ['class' => 'd-inline ms-2',
+                'onsubmit' => "return confirm('Purger les entrées de cache orphelines et inactives/supprimées ?');"]) ?>
+            <?= Html::submitButton(Icon::svg('trash') . ' Purger les obsolètes', ['class' => 'btn btn-outline-danger']) ?>
+            <?= Html::endForm() ?>
         </div>
     </div>
 
