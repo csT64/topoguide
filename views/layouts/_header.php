@@ -33,11 +33,6 @@ $items = [
         'visible' => $connecte,
     ],
     [
-        'label'   => Icon::svg('map-pin') . ' Villes',
-        'url'     => ['/admin/ville/index'],
-        'visible' => $connecte,
-    ],
-    [
         'label'   => Icon::svg('chart-bar') . ' Cartes',
         'url'     => ['/admin/carte/index'],
         'visible' => $connecte,
