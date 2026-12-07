@@ -19,6 +19,7 @@ class QualiteController extends Controller
         return $this->render('index', [
             'overview'    => $results['overview'],
             'sections'    => $results['sections'],
+            'cycleVie'    => $results['cycleVie'],
             'generatedAt' => date('d/m/Y à H:i:s'),
         ]);
     }

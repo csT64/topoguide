@@ -6,6 +6,7 @@ use yii\helpers\Url;
 
 /** @var array  $overview */
 /** @var array  $sections */
+/** @var array  $cycleVie */
 /** @var string $generatedAt */
 
 $this->title = 'Qualité des données';
@@ -188,4 +189,113 @@ $pctEs = $overview['pctEs'];
     <?php endforeach ?>
 
     <p class="texte-meta">Les liens ouvrent la fiche admin dans un nouvel onglet.</p>
+
+    <!-- ── Cycle de vie des fiches ───────────────────────────────────────── -->
+    <?php
+    $cvTables = [
+        'supprimees' => [
+            'title'   => 'Fiches supprimées côté Tourinsoft',
+            'icone'   => 'trash',
+            'dateCol' => 'deleted_at',
+            'dateLabel' => 'Supprimée le',
+            'empty'   => 'Aucune fiche avec deleted_at défini.',
+        ],
+        'inactives' => [
+            'title'   => 'Fiches inactives (is_active = 0)',
+            'icone'   => 'eye-off',
+            'dateCol' => 'updated_at',
+            'dateLabel' => 'Mise à jour le',
+            'empty'   => 'Aucune fiche inactive sans deleted_at.',
+        ],
+        'recreees' => [
+            'title'   => 'Fiches (re)créées dans les 30 derniers jours',
+            'icone'   => 'refresh',
+            'dateCol' => 'created_at',
+            'dateLabel' => 'Importée le',
+            'empty'   => 'Aucune fiche importée dans les 30 derniers jours.',
+        ],
+    ];
+    foreach ($cvTables as $key => $meta):
+        $rows = $cycleVie[$key] ?? [];
+    ?>
+    <section class="panel mb-4">
+        <h2 class="section-title">
+            <?= Icon::svg($meta['icone']) ?>
+            <?= Html::encode($meta['title']) ?>
+            <span class="badge bg-secondary ms-2"><?= count($rows) ?></span>
+        </h2>
+        <?php if (empty($rows)): ?>
+            <p class="p-3 texte-meta mb-0"><?= $meta['empty'] ?></p>
+        <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>ID Tourinsoft</th>
+                        <th>Titre</th>
+                        <th><?= Html::encode($meta['dateLabel']) ?></th>
+                        <?php if ($key === 'inactives' || $key === 'supprimees'): ?>
+                        <th class="text-center" style="width:80px">Cache FR</th>
+                        <th class="text-center" style="width:80px">Cache EN</th>
+                        <th class="text-center" style="width:80px">Cache ES</th>
+                        <th style="width:100px"></th>
+                        <?php else: ?>
+                        <th>Modifiée (Tourinsoft)</th>
+                        <?php endif ?>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($rows as $row): ?>
+                    <tr>
+                        <td class="small font-monospace">
+                            <?= Html::a(Html::encode($row['id']),
+                                Url::to(['/admin/itineraire/view', 'id' => $row['id'], 'lang' => 'fr']),
+                                ['target' => '_blank']) ?>
+                        </td>
+                        <td><?= Html::encode($row['titre']) ?></td>
+                        <td class="small text-nowrap"><?= Html::encode($row[$meta['dateCol']] ?? '—') ?></td>
+                        <?php if ($key === 'inactives' || $key === 'supprimees'): ?>
+                        <td class="text-center">
+                            <?php if ($row['cacheFr']): ?>
+                                <span class="pill pill-warn"><span class="pill-dot"></span>Oui</span>
+                            <?php else: ?>
+                                <span class="text-body-secondary">—</span>
+                            <?php endif ?>
+                        </td>
+                        <td class="text-center">
+                            <?php if ($row['cacheEn']): ?>
+                                <span class="pill pill-warn"><span class="pill-dot"></span>Oui</span>
+                            <?php else: ?>
+                                <span class="text-body-secondary">—</span>
+                            <?php endif ?>
+                        </td>
+                        <td class="text-center">
+                            <?php if ($row['cacheEs']): ?>
+                                <span class="pill pill-warn"><span class="pill-dot"></span>Oui</span>
+                            <?php else: ?>
+                                <span class="text-body-secondary">—</span>
+                            <?php endif ?>
+                        </td>
+                        <td>
+                            <?php if ($row['cacheFr'] || $row['cacheEn'] || $row['cacheEs']): ?>
+                            <?= Html::beginForm(['/admin/cache/purge-fiche', 'syndicId' => $row['cacheId']], 'post',
+                                ['class' => 'd-inline']) ?>
+                            <?= Html::submitButton(Icon::svg('trash') . ' Purger',
+                                ['class' => 'btn btn-sm btn-outline-danger']) ?>
+                            <?= Html::endForm() ?>
+                            <?php else: ?>
+                                <span class="text-body-secondary small">Pas de cache</span>
+                            <?php endif ?>
+                        </td>
+                        <?php else: ?>
+                        <td class="small"><?= Html::encode($row['source_updated_at'] ?? '—') ?></td>
+                        <?php endif ?>
+                    </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
+        <?php endif ?>
+    </section>
+    <?php endforeach ?>
 </div>

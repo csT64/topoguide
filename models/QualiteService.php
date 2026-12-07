@@ -48,6 +48,7 @@ class QualiteService
                 $this->sectionProducteurs($totalProd),
                 $this->sectionCache(),
             ],
+            'cycleVie' => $this->cycleVie(),
         ];
     }
 
@@ -240,6 +241,48 @@ class QualiteService
                 $this->tableCheck('producteur', 'URL absente', 'info',
                     "url IS NULL OR url = ''", $totalProd),
             ],
+        ];
+    }
+
+    private function cycleVie(): array
+    {
+        $cache = new \app\components\cache\TopoguideCacheService();
+
+        $enrich = function(array $rows) use ($cache): array {
+            foreach ($rows as &$row) {
+                $cacheId       = $row['syndic_object_id'] ?: $row['id'];
+                $row['cacheId']    = $cacheId;
+                $row['titre']      = $row['raison_sociale'] ?: ($row['titre_2'] ?? '');
+                $row['cacheFr']    = $cache->hasFile('fr', $cacheId, 'pdf');
+                $row['cacheEn']    = $cache->hasFile('en', $cacheId, 'pdf');
+                $row['cacheEs']    = $cache->hasFile('es', $cacheId, 'pdf');
+            }
+            return $rows;
+        };
+
+        $supprimees = $enrich($this->db->createCommand(
+            "SELECT id, syndic_object_id, raison_sociale, titre_2, deleted_at
+             FROM fr WHERE deleted_at IS NOT NULL
+             ORDER BY deleted_at DESC LIMIT 100"
+        )->queryAll());
+
+        $inactives = $enrich($this->db->createCommand(
+            "SELECT id, syndic_object_id, raison_sociale, titre_2, updated_at, source_updated_at
+             FROM fr WHERE is_active = 0 AND deleted_at IS NULL
+             ORDER BY updated_at DESC LIMIT 100"
+        )->queryAll());
+
+        $recreees = $enrich($this->db->createCommand(
+            "SELECT id, syndic_object_id, raison_sociale, titre_2, created_at, source_updated_at
+             FROM fr WHERE is_active = 1 AND deleted_at IS NULL
+               AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+             ORDER BY created_at DESC LIMIT 50"
+        )->queryAll());
+
+        return [
+            'supprimees' => $supprimees,
+            'inactives'  => $inactives,
+            'recreees'   => $recreees,
         ];
     }
 
