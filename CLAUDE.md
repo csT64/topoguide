@@ -8,7 +8,7 @@
 - **OS** : Debian/Ubuntu
 - **Serveur web** : Apache 2.4
 - **BDD** : MariaDB, base `topoguide`, user `topoguide`
-- **Chemin app** : `/home/srv/topoguide/` (accessible via `/srv/topoguide`)
+- **Chemin app (prod)** : `/srv/www/topoguide/`
 
 ## Apache — point d'attention
 
@@ -19,8 +19,8 @@ Config : `/etc/apache2/sites-available/topoguide-local.conf`
 
 Groupe `projetweb` (contient `www-data` + `triton`).
 ```bash
-sudo chown -R www-data:projetweb /home/srv/topoguide/web/assets /home/srv/topoguide/web/producteur /home/srv/topoguide/runtime
-sudo chmod -R 775 /home/srv/topoguide/web/assets /home/srv/topoguide/web/producteur /home/srv/topoguide/runtime
+sudo chown -R www-data:projetweb /srv/www/topoguide/web/assets /srv/www/topoguide/web/producteur /srv/www/topoguide/runtime
+sudo chmod -R 775 /srv/www/topoguide/web/assets /srv/www/topoguide/web/producteur /srv/www/topoguide/runtime
 ```
 
 > `web/producteur/` contient les logos des producteurs (offices de tourisme). Le répertoire est versionné en git (fichiers PNG inclus) mais doit être accessible en écriture par `www-data` pour permettre l'upload depuis l'interface admin.
