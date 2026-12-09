@@ -228,7 +228,7 @@ a    { color: #1f5468; }
 
 /* ── Conteneur page ───────────────────────────────── */
 .page { padding: 0 9mm; }
-
+#contenu-principal{margin-top:0;padding-top: 0;}
 /* ── Header / Footer bord perdu ───────────────────── */
 /* Dépassent du padding de .page via marges négatives */
 header {
@@ -279,7 +279,7 @@ footer a { color: #fff; }
 .photos-two-row { width: 100%; }
 .photos-two-row td { width: 50%; vertical-align: top; }
 .photos-two-row td:first-child { padding-right: 2mm; }
-.desc-full { width: 100%; clear: both; margin-bottom: 4mm; }
+.desc-full { width: 100%; clear: both; margin-bottom: 4mm;margin-top:-20px; }
 img.photo { max-width: 100%; display: block; }
 figcaption { font-size: 8pt; color: #666; margin-top: 1mm; }
 
@@ -287,11 +287,11 @@ figcaption { font-size: 8pt; color: #666; margin-top: 1mm; }
 .sep { border: none; border-top: 1px solid #1f5468; margin: 4mm 0; }
 
 /* ── Tableau infos ────────────────────────────────── */
-.info-row { width: 100%; margin-bottom: 2mm; margin-top:3mm;clear:both;}
+.info-row { max-width: 100%; margin-bottom: 2mm; margin-top:3mm;clear:both;}
 .info-row td { vertical-align: middle; padding: 2px 4px; }
 .td-picto { width: 10mm; text-align: center; }
 .td-label { font-size: 11pt; color: #1f5468; font-weight: bold; white-space: nowrap; padding-right: 4px; }
-.td-value { font-size: 10pt; padding-left: 4px; padding-right: 4px;  border-right: 1px solid #1f5468;}
+.td-value { font-size: 10pt;font-weight:900; white-space: nowrap;padding-left: 4px; padding-right: 4px;  border-right: 1px solid #1f5468;}
 .td-value-last { font-size: 10pt; padding-left: 4px; }
 
 /* ── Alerte pastorale ─────────────────────────────── */
@@ -320,7 +320,7 @@ h2 { font-size: 14pt; color: #1f5468; font-weight: bold; padding-bottom: 2mm; ma
 .bullet-list li { margin-bottom: 1mm; }
 
 /* ── Réussirmarando ───────────────────────────────── */
-.rando-link { font-size: 9pt; margin-top: 4mm; }
+.rando-link { font-size: 11pt; margin-top: 4mm; }
 
 /* ── Utilitaires ──────────────────────────────────── */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
@@ -663,7 +663,6 @@ $renderFooter = function() use ($producteur, $pi): void {
     <!-- Carte statique ──────────────────────────────── -->
     <?php if ($mapSrc): ?>
     <section aria-labelledby="sec-carte">
-      <h2 id="sec-carte">Carte</h2>
       <figure>
         <img src="<?= Html::encode($mapSrc) ?>"
              alt="Carte de l'itinéraire <?= Html::encode($titre) ?>"
