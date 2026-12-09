@@ -97,7 +97,7 @@ $this->params['breadcrumbs'][] = 'Carte';
 
         <!-- Colonne gauche : carte interactive -->
         <div class="col-lg-6">
-            <section class="panel h-100">
+            <section class="panel">
                 <h2 class="section-title"><?= Icon::svg('map-pin') ?> Positionnement des marqueurs <span class="text-body-secondary fw-normal small">— glissez pour repositionner</span></h2>
                 <div id="leaflet-map" style="height:520px;border-radius:4px"></div>
                 <p class="texte-meta mt-2 mb-0">Glissez un marqueur pour modifier sa position. Les coordonnées se mettent à jour dans le formulaire à droite.</p>
@@ -226,6 +226,8 @@ $this->params['breadcrumbs'][] = 'Carte';
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap', maxZoom: 18
     }).addTo(map);
+    // Force recalcul des tuiles après rendu flex Bootstrap
+    setTimeout(function() { map.invalidateSize(); }, 200);
 
     if (gpxUrl) {
         new L.GPX(gpxUrl, {

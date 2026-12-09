@@ -12,6 +12,7 @@ class GmapController extends Controller
 
     private const ALLOWED_HOSTS = [
         'cdt64.media.tourinsoft.eu',
+        'cdt24.media.tourinsoft.eu',
         'api.tourisme64.com',
         'api.adt64.fr',
     ];
