@@ -1,7 +1,8 @@
 <?php
+use app\components\cache\PhotoCacheService;
+use app\models\Producteur;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use app\models\Producteur;
 
 /** @var yii\web\View $this */
 /** @var app\models\Itineraire $model */
@@ -114,6 +115,19 @@ foreach ([0 => 'photo1', 1 => 'photo2'] as $i => $var) {
 if (!$photo1) {
     $defPath = $pix . '/default-1000-625.png';
     if (file_exists($defPath)) $photo1 = ['url' => $src($defPath), 'titre' => ''];
+}
+
+// Pour le PDF : remplacer les URLs CDN par des images locales redimensionnées
+if ($forPdf) {
+    $photoCache = new PhotoCacheService();
+    foreach (['photo1', 'photo2'] as $var) {
+        if (!empty($$var['url']) && str_starts_with($$var['url'], 'http')) {
+            $local = $photoCache->getLocalPath($$var['url']);
+            if ($local) {
+                $$var['url'] = 'file://' . $local;
+            }
+        }
+    }
 }
 
 // Image de balisage

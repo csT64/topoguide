@@ -2,7 +2,8 @@
 
 return [
     // Chemins système
-    'pathCacheGmap'  => '@runtime/cache-gmap',
+    'pathCacheGmap'   => '@runtime/cache-gmap',
+    'pathCachePhoto'  => '@runtime/cache-images-photo',
     'logFile'        => '@runtime/logs/topoguide.log',
 
     // CDN médias TourInSoft
