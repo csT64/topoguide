@@ -64,8 +64,12 @@ class ProducteurController extends Controller
 
     private function handleLogoUpload(Producteur $model): void
     {
-        $model->logoFile = UploadedFile::getInstance($model, 'logoFile');
-        if ($model->logoFile === null) {
+        // Variable locale : ne pas assigner à $model->logoFile (?string)
+        // car PHP 8 convertirait UploadedFile en string via __toString()
+        $file = UploadedFile::getInstance($model, 'logoFile');
+        $model->logoFile = null;
+
+        if ($file === null) {
             return;
         }
 
@@ -77,11 +81,10 @@ class ProducteurController extends Controller
 
             if (!is_writable($dir)) {
                 Yii::$app->session->addFlash('danger', 'Impossible d\'enregistrer le logo : web/producteur/ n\'est pas accessible en écriture (sudo chown www-data:projetweb + chmod 775).');
-                $model->logoFile = null;
                 return;
             }
 
-            $ext = strtolower($model->logoFile->extension ?: 'png');
+            $ext  = strtolower($file->extension ?: 'png');
             $dest = $dir . $model->syndic_object_id . '.' . $ext;
 
             // Supprimer les anciens logos avec d'autres extensions
@@ -92,13 +95,11 @@ class ProducteurController extends Controller
                 }
             }
 
-            if (!$model->logoFile->saveAs($dest)) {
+            if (!$file->saveAs($dest)) {
                 Yii::$app->session->addFlash('danger', 'L\'enregistrement du fichier logo a échoué.');
             }
         } catch (\Throwable $e) {
             Yii::$app->session->addFlash('danger', 'Erreur lors de l\'enregistrement du logo : ' . $e->getMessage());
-        } finally {
-            $model->logoFile = null;
         }
     }
 
