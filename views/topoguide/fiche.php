@@ -435,7 +435,7 @@ $renderFooter = function() use ($producteur, $pi): void {
       <strong><?= Html::encode($producteur->raison_sociale ?? '') ?></strong><br>
       <?php foreach (['adresse_1', 'adresse_2', 'adresse_3'] as $field): ?>
         <?php if (!empty($producteur->$field)): ?>
-          <?= Html::encode($producteur->$field) ?><br>
+          <?= Html::encode($producteur->$field) ?> - 
         <?php endif; ?>
       <?php endforeach; ?>
       <?php if ($producteur->code_postal || $producteur->commune): ?>
