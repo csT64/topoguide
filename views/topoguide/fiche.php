@@ -69,7 +69,9 @@ $cdn     = Yii::$app->params['mediaCdnUrl'];
 // Convertit un chemin local en attribut src selon le contexte
 $src = function (string $path) use ($forPdf, $webroot): string {
     if (!file_exists($path)) return '';
-    return $forPdf ? 'file://' . $path : str_replace($webroot, '', $path);
+    if ($forPdf) return 'file://' . $path;
+    $url = str_replace($webroot, '', $path);
+    return $url . '?v=' . (@filemtime($path) ?: 0);
 };
 
 // Logo producteur (par ID, fallback département) — tous formats supportés

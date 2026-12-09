@@ -74,9 +74,12 @@ class Producteur extends ActiveRecord
 
     public function getLogoUrl(): string
     {
-        if (!$this->hasLogo()) {
+        $path = $this->getLogoPath();
+        if ($path === null) {
             return '';
         }
-        return \Yii::$app->request->baseUrl . '/producteur/' . $this->getLogoFilename();
+        $filename = basename($path);
+        $v = @filemtime($path) ?: 0;
+        return \Yii::$app->request->baseUrl . '/producteur/' . $filename . '?v=' . $v;
     }
 }
