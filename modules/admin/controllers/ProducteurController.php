@@ -69,21 +69,37 @@ class ProducteurController extends Controller
             return;
         }
 
-        $dir = Yii::getAlias('@webroot/producteur/');
-        if (!is_dir($dir)) {
-            mkdir($dir, 0775, true);
-        }
+        try {
+            $dir = Yii::getAlias('@webroot/producteur/') . '/';
+            if (!is_dir($dir)) {
+                mkdir($dir, 0775, true);
+            }
 
-        if (!is_writable($dir)) {
-            Yii::$app->session->addFlash('danger', 'Impossible d\'enregistrer le logo : le répertoire web/producteur/ n\'est pas accessible en écriture par le serveur web. Vérifiez les droits (chown www-data:projetweb + chmod 775).');
+            if (!is_writable($dir)) {
+                Yii::$app->session->addFlash('danger', 'Impossible d\'enregistrer le logo : web/producteur/ n\'est pas accessible en écriture (sudo chown www-data:projetweb + chmod 775).');
+                $model->logoFile = null;
+                return;
+            }
+
+            $ext = strtolower($model->logoFile->extension ?: 'png');
+            $dest = $dir . $model->syndic_object_id . '.' . $ext;
+
+            // Supprimer les anciens logos avec d'autres extensions
+            foreach (Producteur::LOGO_EXTENSIONS as $oldExt) {
+                $old = $dir . $model->syndic_object_id . '.' . $oldExt;
+                if ($oldExt !== $ext && file_exists($old)) {
+                    @unlink($old);
+                }
+            }
+
+            if (!$model->logoFile->saveAs($dest)) {
+                Yii::$app->session->addFlash('danger', 'L\'enregistrement du fichier logo a échoué.');
+            }
+        } catch (\Throwable $e) {
+            Yii::$app->session->addFlash('danger', 'Erreur lors de l\'enregistrement du logo : ' . $e->getMessage());
+        } finally {
             $model->logoFile = null;
-            return;
         }
-
-        if (!$model->logoFile->saveAs($dir . $model->getLogoFilename())) {
-            Yii::$app->session->addFlash('danger', 'L\'enregistrement du fichier logo a échoué.');
-        }
-        $model->logoFile = null;
     }
 
     private function findModel(string $id): Producteur

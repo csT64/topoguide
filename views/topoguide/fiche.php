@@ -72,10 +72,10 @@ $src = function (string $path) use ($forPdf, $webroot): string {
     return $forPdf ? 'file://' . $path : str_replace($webroot, '', $path);
 };
 
-// Logo producteur (par ID, fallback département)
-$logoPath   = $webroot . '/producteur/' . $producteurId . '.png';
+// Logo producteur (par ID, fallback département) — tous formats supportés
+$logoPath   = $producteur ? $producteur->getLogoPath() : null;
 $logoFallbk = $pix . '/departement/logo' . $dept . '.png';
-$logoSrc    = file_exists($logoPath)   ? $src($logoPath) :
+$logoSrc    = $logoPath              ? $src($logoPath) :
              (file_exists($logoFallbk) ? $src($logoFallbk) : null);
 
 // Logo département (coin droit)

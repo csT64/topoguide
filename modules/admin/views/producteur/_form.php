@@ -33,8 +33,8 @@ $form = ActiveForm::begin(['options' => ['enctype' => 'multipart/form-data']]);
             </div>
         <?php endif ?>
 
-        <?= $form->field($model, 'logoFile')->fileInput(['accept' => 'image/*'])->label('Nouveau logo (PNG/JPG)') ?>
-        <p class="hint-block">Le fichier sera enregistré sous <code><?= Html::encode($model->syndic_object_id . '.png') ?></code>.</p>
+        <?= $form->field($model, 'logoFile')->fileInput(['accept' => 'image/*'])->label('Nouveau logo (PNG, JPG, GIF, WebP, SVG)') ?>
+        <p class="hint-block">Formats acceptés : PNG, JPG, GIF, WebP, SVG. Le fichier sera enregistré sous <code><?= Html::encode($model->syndic_object_id) ?>.<em>ext</em></code>.</p>
     </div>
 </div>
 
