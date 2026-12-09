@@ -9,6 +9,8 @@ use yii\helpers\Url;
 /** @var int $nbProducteurs */
 /** @var int $manquantes */
 /** @var array $logLines */
+/** @var string|null $derniereExtraction */
+/** @var int $nbActifs */
 
 $this->title = 'Tableau de bord';
 $this->params['breadcrumbs'][] = $this->title;
@@ -17,6 +19,9 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="page-header">
         <div>
             <h1><?= Html::encode($this->title) ?></h1>
+        </div>
+        <div class="page-header-actions">
+            <?= Html::a(Icon::svg('route') . ' Voir les itinéraires', ['/admin/itineraire/index'], ['class' => 'btn btn-primary']) ?>
         </div>
     </div>
 
@@ -42,7 +47,19 @@ $this->params['breadcrumbs'][] = $this->title;
             <h3>Producteurs</h3>
             <p class="kpi"><?= $nbProducteurs ?></p>
         </div>
+        <div class="stat-card">
+            <div class="stat-card-icon"><?= Icon::svg('circle-check', ['class' => 'ic-lg']) ?></div>
+            <h3>Actifs</h3>
+            <p class="kpi"><?= $nbActifs ?></p>
+        </div>
     </div>
+
+    <?php if ($derniereExtraction): ?>
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4" style="font-size:.92em">
+        <?= Icon::svg('database') ?>
+        <span>Dernière extraction Tourinsoft&nbsp;: <strong><?= Html::encode($derniereExtraction) ?></strong></span>
+    </div>
+    <?php endif ?>
 
     <div class="row g-4">
         <div class="col-md-6">

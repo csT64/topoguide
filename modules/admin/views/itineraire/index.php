@@ -43,7 +43,15 @@ $current = $searchModel->langue;
             [
                 'label'     => 'Auteur',
                 'attribute' => 'auteur',
-                'value'     => fn($m) => $m->producteur?->raison_sociale ?? $m->auteur,
+                'format'    => 'raw',
+                'value'     => function ($m) {
+                    $nom = Html::encode($m->producteur?->raison_sociale ?? '');
+                    $id  = Html::encode($m->auteur ?? '');
+                    if ($nom) {
+                        return $nom . '<br><span class="texte-meta" style="font-size:.8em">' . $id . '</span>';
+                    }
+                    return $id;
+                },
             ],
             [
                 'label'     => 'Locomotion',

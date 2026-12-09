@@ -56,7 +56,11 @@ class DefaultController extends Controller
             $logLines = array_reverse(array_slice($raw, -20));
         }
 
-        return $this->render('index', compact('stats', 'nbProducteurs', 'manquantes', 'logLines'));
+        Yii::$app->language = 'fr';
+        $derniereExtraction = Yii::$app->db->createCommand('SELECT MAX(source_updated_at) FROM fr')->queryScalar();
+        $nbActifs = Itineraire::find()->where(['is_active' => 1])->count();
+
+        return $this->render('index', compact('stats', 'nbProducteurs', 'manquantes', 'logLines', 'derniereExtraction', 'nbActifs'));
     }
 
     public function actionLogin(): \yii\web\Response|string
