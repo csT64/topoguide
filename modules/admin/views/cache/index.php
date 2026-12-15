@@ -7,6 +7,7 @@ use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var array $stats */
+/** @var int $photoCount */
 
 $this->title = 'Cache PDF / HTML';
 $this->params['breadcrumbs'][] = $this->title;
@@ -41,6 +42,22 @@ $this->params['breadcrumbs'][] = $this->title;
             </div>
         <?php endforeach ?>
     </div>
+
+    <section class="panel mb-4">
+        <h2 class="section-title"><?= Icon::svg('photo') ?> Cache photos</h2>
+        <p>
+            <?= $photoCount ?> photo(s) en cache local
+            <span class="text-body-secondary">(images Tourinsoft redimensionnées pour le PDF)</span>
+        </p>
+        <?= Bouton::post(
+            Icon::svg('trash') . ' Vider le cache photos',
+            ['purge-photos'],
+            ['class' => 'btn btn-warning', 'data-confirm' => 'Vider le cache des photos redimensionnées ? Elles seront retéléchargées et regénérées à la prochaine production de PDF.']
+        ) ?>
+        <p class="text-body-secondary mt-2 mb-0 small">
+            A utiliser si des images affichent des artefacts (moitié inférieure frisée).
+        </p>
+    </section>
 
     <section class="panel mb-4">
         <h2 class="section-title"><?= Icon::svg('files') ?> Purger une fiche spécifique</h2>

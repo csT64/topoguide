@@ -5,6 +5,7 @@ namespace app\modules\admin\controllers;
 use Yii;
 use yii\web\Controller;
 use app\components\cache\TopoguideCacheService;
+use app\components\cache\PhotoCacheService;
 use app\models\Itineraire;
 
 class CacheController extends Controller
@@ -14,7 +15,11 @@ class CacheController extends Controller
     {
         $cache = new TopoguideCacheService();
         $stats = $cache->countCachedFiles();
-        return $this->render('index', ['stats' => $stats]);
+
+        $photoService = new PhotoCacheService();
+        $photoCount = $photoService->countCachedPhotos();
+
+        return $this->render('index', ['stats' => $stats, 'photoCount' => $photoCount]);
     }
 
     public function actionPurgeInactive(): \yii\web\Response
@@ -59,6 +64,14 @@ class CacheController extends Controller
         $cache = new TopoguideCacheService();
         $cache->purgeAllLangs($syndicId);
         Yii::$app->session->setFlash('success', "Cache purgé pour $syndicId (toutes langues).");
+        return $this->redirect(['index']);
+    }
+
+    public function actionPurgePhotos(): \yii\web\Response
+    {
+        $photoService = new PhotoCacheService();
+        $count = $photoService->purgeAll();
+        Yii::$app->session->setFlash('success', "$count photo(s) supprimée(s) du cache.");
         return $this->redirect(['index']);
     }
 }

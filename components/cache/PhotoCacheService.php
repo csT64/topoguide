@@ -25,6 +25,26 @@ class PhotoCacheService
         $this->cacheDir = Yii::getAlias(Yii::$app->params['pathCachePhoto'] ?? '@runtime/cache-images-photo');
     }
 
+    public function countCachedPhotos(): int
+    {
+        if (!is_dir($this->cacheDir)) {
+            return 0;
+        }
+        return count(glob($this->cacheDir . '/*.jpg') ?: []);
+    }
+
+    public function purgeAll(): int
+    {
+        if (!is_dir($this->cacheDir)) {
+            return 0;
+        }
+        $files = glob($this->cacheDir . '/*.jpg') ?: [];
+        foreach ($files as $f) {
+            @unlink($f);
+        }
+        return count($files);
+    }
+
     /**
      * Retourne le chemin local (filesystem) d'une image CDN redimensionnée.
      * Retourne null si le téléchargement ou le redimensionnement échoue.
@@ -73,7 +93,24 @@ class PhotoCacheService
         ]);
 
         $bytes = @file_get_contents($url, false, $ctx);
-        return ($bytes !== false && strlen($bytes) > 0) ? $bytes : null;
+        if ($bytes === false || strlen($bytes) === 0) {
+            return null;
+        }
+
+        // Détecter les téléchargements tronqués (cause de l'artefact "frisé" en bas d'image)
+        if (!empty($http_response_header)) {
+            foreach ($http_response_header as $header) {
+                if (stripos($header, 'content-length:') === 0) {
+                    $expected = (int) trim(substr($header, 15));
+                    if ($expected > 0 && strlen($bytes) !== $expected) {
+                        return null;
+                    }
+                    break;
+                }
+            }
+        }
+
+        return $bytes;
     }
 
     private function resize(string $bytes): ?string
@@ -100,9 +137,15 @@ class PhotoCacheService
         imagecopyresampled($dst, $src, 0, 0, 0, 0, $destW, $destH, $origW, $origH);
         imagedestroy($src);
 
-        ob_start();
-        imagejpeg($dst, null, self::JPEG_QUALITY);
+        // Écriture sur fichier temporaire plutôt que ob_start/ob_get_clean
+        // pour éviter toute interférence avec le buffering de sortie de Yii2
+        $tmp = tempnam(sys_get_temp_dir(), 'topo_img_');
+        imagejpeg($dst, $tmp, self::JPEG_QUALITY);
         imagedestroy($dst);
-        return ob_get_clean() ?: null;
+
+        $result = file_get_contents($tmp);
+        unlink($tmp);
+
+        return ($result !== false && strlen($result) > 0) ? $result : null;
     }
 }
