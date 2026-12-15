@@ -81,6 +81,9 @@ class QualiteService
                     "denivele IS NULL OR denivele = 0", $total),
                 $this->frCheck('Coordonnées GPS manquantes', 'warning',
                     "latitude IS NULL OR longitude IS NULL OR latitude = 0 OR longitude = 0", $total),
+                $this->frCheck('Point de départ hors territoire (PA + massifs transfrontaliers)', 'warning',
+                    "latitude IS NOT NULL AND longitude IS NOT NULL AND latitude != 0 AND longitude != 0
+                     AND (latitude < 42.4 OR latitude > 44.3 OR longitude < -2.0 OR longitude > 1.0)", $total),
                 $this->frCheck('Auteur sans correspondance dans la table producteur', 'error',
                     "auteur IS NULL OR auteur = '' OR auteur NOT IN (SELECT syndic_object_id FROM producteur)", $total),
             ],
