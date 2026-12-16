@@ -59,8 +59,13 @@ class CacheController extends Controller
         return $this->redirect(['index']);
     }
 
-    public function actionPurgeFiche(string $syndicId): \yii\web\Response
+    public function actionPurgeFiche(): \yii\web\Response
     {
+        $syndicId = trim((string) Yii::$app->request->post('syndicId', ''));
+        if ($syndicId === '') {
+            Yii::$app->session->setFlash('error', 'Identifiant syndic_object_id manquant.');
+            return $this->redirect(['index']);
+        }
         $cache = new TopoguideCacheService();
         $cache->purgeAllLangs($syndicId);
         Yii::$app->session->setFlash('success', "Cache purgé pour $syndicId (toutes langues).");
