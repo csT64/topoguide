@@ -77,6 +77,25 @@ class Itineraire extends ActiveRecord
         return json_decode($this->$field ?? '', true) ?: [];
     }
 
+    // Extrait un libellé depuis un élément qui peut être une chaîne ou un objet Thesaurus
+    private function extractLabel(mixed $item): string
+    {
+        if (is_array($item)) {
+            return trim((string)($item['ThesLibelle'] ?? $item['Libelle'] ?? $item['libelle'] ?? ''));
+        }
+        return trim((string)$item);
+    }
+
+    // Décode un champ JSON et retourne les libellés sous forme de tableau de chaînes
+    private function decodeLabels(string $field): array
+    {
+        $raw = trim($this->$field ?? '');
+        if (!$raw || $raw === '[]') return [];
+        $arr = json_decode($raw, true);
+        if (!is_array($arr)) return $raw ? [$raw] : [];
+        return array_values(array_unique(array_filter(array_map([$this, 'extractLabel'], $arr))));
+    }
+
     public function getDifficulteVal(): string
     {
         return trim($this->difficulte ?? '');
@@ -84,24 +103,12 @@ class Itineraire extends ActiveRecord
 
     public function getTypeVal(): string
     {
-        $raw = trim($this->type ?? '');
-        $arr = json_decode($raw, true);
-        if (is_array($arr)) {
-            return implode('#', array_filter(array_map('trim', $arr)));
-        }
-        return $raw;
+        return implode('#', $this->decodeLabels('type'));
     }
 
     public function getDureeVal(): string
     {
-        $raw = trim($this->duree ?? '');
-        if (!$raw) return '';
-        $arr = json_decode($raw, true);
-        if (is_array($arr)) {
-            $items = array_values(array_unique(array_filter(array_map('trim', $arr))));
-            return implode(' / ', $items);
-        }
-        return $raw;
+        return implode(' / ', $this->decodeLabels('duree'));
     }
 
     public function getBoucleVal(): string
@@ -111,14 +118,7 @@ class Itineraire extends ActiveRecord
 
     public function getLocomotionVal(): string
     {
-        $raw = trim($this->locomotion ?? '');
-        if (!$raw || $raw === '[]') return '';
-        $arr = json_decode($raw, true);
-        if (is_array($arr)) {
-            $items = array_values(array_unique(array_filter(array_map('trim', $arr))));
-            return implode(' / ', $items);
-        }
-        return $raw;
+        return implode(' / ', $this->decodeLabels('locomotion'));
     }
 
     public function getPhotos(): array
