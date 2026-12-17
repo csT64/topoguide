@@ -71,69 +71,62 @@ class Itineraire extends ActiveRecord
         return substr($this->id ?? '', 7, 2);
     }
 
-    // Décode un champ JSON — compatible format plat ["val"] et riche [{"ThesLibelle":"..."}]
-    private function decodeJson(string $field): array
+    // Normalise une valeur de colonne json_valid : Yii2 la décode automatiquement
+    // en lecture (array ou scalar PHP), mais les anciennes données peuvent encore
+    // arriver comme chaîne JSON brute. Les deux cas sont gérés ici.
+    private function toArray(mixed $val): array
     {
-        return json_decode($this->$field ?? '', true) ?: [];
+        if (is_array($val)) return $val;
+        if ($val === null || $val === '' || $val === '[]') return [];
+        $decoded = json_decode((string)$val, true);
+        return is_array($decoded) ? $decoded : [];
     }
 
-    public function getDifficulteVal(): string
+    private function toScalar(mixed $val): string
     {
-        return trim($this->difficulte ?? '');
+        if (is_array($val)) return '';
+        if ($val === null) return '';
+        $decoded = json_decode((string)$val, true);
+        // Si c'est une chaîne JSON encodée (ex: "\"facile\""), on la décode
+        return is_string($decoded) ? $decoded : trim((string)$val);
     }
+
+    // Retourne les libellés d'un champ tableau (locomotion, type, duree…)
+    private function labelsFrom(mixed $val): array
+    {
+        $arr = $this->toArray($val);
+        return array_values(array_unique(array_filter(array_map('trim', $arr))));
+    }
+
+    public function getDifficulteVal(): string  { return $this->toScalar($this->difficulte); }
 
     public function getTypeVal(): string
     {
-        $raw = trim($this->type ?? '');
-        $arr = json_decode($raw, true);
-        if (is_array($arr)) {
-            return implode('#', array_filter(array_map('trim', $arr)));
-        }
-        return $raw;
+        return implode('#', $this->labelsFrom($this->type));
     }
 
     public function getDureeVal(): string
     {
-        $raw = trim($this->duree ?? '');
-        if (!$raw) return '';
-        $arr = json_decode($raw, true);
-        if (is_array($arr)) {
-            $items = array_values(array_unique(array_filter(array_map('trim', $arr))));
-            return implode(' / ', $items);
-        }
-        return $raw;
+        return implode(' / ', $this->labelsFrom($this->duree));
     }
 
     public function getBoucleVal(): string
     {
-        return stripos($this->typologie ?? '', 'Boucle') !== false ? 'Boucle' : '';
+        $val = $this->toScalar($this->typologie);
+        return stripos($val, 'Boucle') !== false ? 'Boucle' : '';
     }
 
     public function getLocomotionVal(): string
     {
-        $raw = trim($this->locomotion ?? '');
-        if (!$raw || $raw === '[]') return '';
-        $arr = json_decode($raw, true);
-        if (is_array($arr)) {
-            $items = array_values(array_unique(array_filter(array_map('trim', $arr))));
-            return implode(' / ', $items);
-        }
-        return $raw;
+        return implode(' / ', $this->labelsFrom($this->locomotion));
     }
 
-    public function getPhotos(): array
-    {
-        $raw = trim($this->photo ?? '');
-        if (!$raw) return [];
-        $arr = json_decode($raw, true);
-        if (is_array($arr)) return $arr;
-        // URL brute (non encodée JSON)
-        return [$raw];
-    }
-    public function getEtapes(): array    { return $this->decodeJson('etapes'); }
-    public function getPoi(): array       { return $this->decodeJson('point_d_interet'); }
-    public function getEquipements(): array { return $this->decodeJson('equipement'); }
-    public function getAttentions(): array  { return $this->decodeJson('point_d_attention'); }
+    public function getPhotos(): array { return $this->toArray($this->photo); }
+
+    public function getEtapes(): array      { return $this->toArray($this->etapes); }
+    public function getPoi(): array         { return $this->toArray($this->point_d_interet); }
+    public function getEquipements(): array { return $this->toArray($this->equipement); }
+    public function getAttentions(): array  { return $this->toArray($this->point_d_attention); }
 
     public function hasCarteCache(): bool
     {
