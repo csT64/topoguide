@@ -71,60 +71,17 @@ class Itineraire extends ActiveRecord
         return substr($this->id ?? '', 7, 2);
     }
 
-    // Normalise une valeur de colonne json_valid : Yii2 la décode automatiquement
-    // en lecture (array ou scalar PHP), mais les anciennes données peuvent encore
-    // arriver comme chaîne JSON brute. Les deux cas sont gérés ici.
-    private function jsonToArray(mixed $val): array
-    {
-        if (is_array($val)) return $val;
-        if ($val === null || $val === '' || $val === '[]') return [];
-        $decoded = json_decode((string)$val, true);
-        return is_array($decoded) ? $decoded : [];
-    }
+    public function getDifficulteVal(): string  { return trim((string)($this->difficulte ?? '')); }
+    public function getTypeVal(): string        { return implode('#', array_filter(array_map('trim', (array)($this->type ?? [])))); }
+    public function getDureeVal(): string       { return implode(' / ', array_unique(array_filter(array_map('trim', (array)($this->duree ?? []))))); }
+    public function getBoucleVal(): string      { return stripos((string)($this->typologie ?? ''), 'Boucle') !== false ? 'Boucle' : ''; }
+    public function getLocomotionVal(): string  { return implode(' / ', array_unique(array_filter(array_map('trim', (array)($this->locomotion ?? []))))); }
 
-    private function jsonToScalar(mixed $val): string
-    {
-        if (is_array($val)) return '';
-        if ($val === null) return '';
-        $decoded = json_decode((string)$val, true);
-        return is_string($decoded) ? $decoded : trim((string)$val);
-    }
-
-    private function labelsFrom(mixed $val): array
-    {
-        $arr = $this->jsonToArray($val);
-        return array_values(array_unique(array_filter(array_map('trim', $arr))));
-    }
-
-    public function getDifficulteVal(): string  { return $this->jsonToScalar($this->difficulte); }
-
-    public function getTypeVal(): string
-    {
-        return implode('#', $this->labelsFrom($this->type));
-    }
-
-    public function getDureeVal(): string
-    {
-        return implode(' / ', $this->labelsFrom($this->duree));
-    }
-
-    public function getBoucleVal(): string
-    {
-        $val = $this->jsonToScalar($this->typologie);
-        return stripos($val, 'Boucle') !== false ? 'Boucle' : '';
-    }
-
-    public function getLocomotionVal(): string
-    {
-        return implode(' / ', $this->labelsFrom($this->locomotion));
-    }
-
-    public function getPhotos(): array      { return $this->jsonToArray($this->photo); }
-
-    public function getEtapes(): array      { return $this->jsonToArray($this->etapes); }
-    public function getPoi(): array         { return $this->jsonToArray($this->point_d_interet); }
-    public function getEquipements(): array { return $this->jsonToArray($this->equipement); }
-    public function getAttentions(): array  { return $this->jsonToArray($this->point_d_attention); }
+    public function getPhotos(): array      { return (array)($this->photo ?? []); }
+    public function getEtapes(): array      { return (array)($this->etapes ?? []); }
+    public function getPoi(): array         { return (array)($this->point_d_interet ?? []); }
+    public function getEquipements(): array { return (array)($this->equipement ?? []); }
+    public function getAttentions(): array  { return (array)($this->point_d_attention ?? []); }
 
     public function hasCarteCache(): bool
     {
