@@ -109,7 +109,7 @@ class ItineraireController extends Controller
             }
         }
         unset($etape);
-        $model->etapes = json_encode($etapes, JSON_UNESCAPED_UNICODE);
+        $model->etapes = $etapes; // Yii2 encode automatiquement (colonne json_valid)
 
         if ($model->save(false)) {
             // Regénérer la carte automatiquement après sauvegarde
