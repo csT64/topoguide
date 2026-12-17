@@ -71,10 +71,10 @@ class Itineraire extends ActiveRecord
         return substr($this->id ?? '', 7, 2);
     }
 
-    public function getDifficulteVal(): string  { return trim((string)($this->difficulte ?? '')); }
+    public function getDifficulteVal(): string  { return implode('/', array_filter(array_map('trim', (array)($this->difficulte ?? [])))); }
     public function getTypeVal(): string        { return implode('#', array_filter(array_map('trim', (array)($this->type ?? [])))); }
     public function getDureeVal(): string       { return implode(' / ', array_unique(array_filter(array_map('trim', (array)($this->duree ?? []))))); }
-    public function getBoucleVal(): string      { return stripos((string)($this->typologie ?? ''), 'Boucle') !== false ? 'Boucle' : ''; }
+    public function getBoucleVal(): string      { return stripos(implode(' ', (array)($this->typologie ?? [])), 'Boucle') !== false ? 'Boucle' : ''; }
     public function getLocomotionVal(): string  { return implode(' / ', array_unique(array_filter(array_map('trim', (array)($this->locomotion ?? []))))); }
 
     public function getPhotos(): array      { return (array)($this->photo ?? []); }
