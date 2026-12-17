@@ -74,7 +74,7 @@ class Itineraire extends ActiveRecord
     // Normalise une valeur de colonne json_valid : Yii2 la décode automatiquement
     // en lecture (array ou scalar PHP), mais les anciennes données peuvent encore
     // arriver comme chaîne JSON brute. Les deux cas sont gérés ici.
-    private function toArray(mixed $val): array
+    private function jsonToArray(mixed $val): array
     {
         if (is_array($val)) return $val;
         if ($val === null || $val === '' || $val === '[]') return [];
@@ -82,23 +82,21 @@ class Itineraire extends ActiveRecord
         return is_array($decoded) ? $decoded : [];
     }
 
-    private function toScalar(mixed $val): string
+    private function jsonToScalar(mixed $val): string
     {
         if (is_array($val)) return '';
         if ($val === null) return '';
         $decoded = json_decode((string)$val, true);
-        // Si c'est une chaîne JSON encodée (ex: "\"facile\""), on la décode
         return is_string($decoded) ? $decoded : trim((string)$val);
     }
 
-    // Retourne les libellés d'un champ tableau (locomotion, type, duree…)
     private function labelsFrom(mixed $val): array
     {
-        $arr = $this->toArray($val);
+        $arr = $this->jsonToArray($val);
         return array_values(array_unique(array_filter(array_map('trim', $arr))));
     }
 
-    public function getDifficulteVal(): string  { return $this->toScalar($this->difficulte); }
+    public function getDifficulteVal(): string  { return $this->jsonToScalar($this->difficulte); }
 
     public function getTypeVal(): string
     {
@@ -112,7 +110,7 @@ class Itineraire extends ActiveRecord
 
     public function getBoucleVal(): string
     {
-        $val = $this->toScalar($this->typologie);
+        $val = $this->jsonToScalar($this->typologie);
         return stripos($val, 'Boucle') !== false ? 'Boucle' : '';
     }
 
@@ -121,12 +119,12 @@ class Itineraire extends ActiveRecord
         return implode(' / ', $this->labelsFrom($this->locomotion));
     }
 
-    public function getPhotos(): array { return $this->toArray($this->photo); }
+    public function getPhotos(): array      { return $this->jsonToArray($this->photo); }
 
-    public function getEtapes(): array      { return $this->toArray($this->etapes); }
-    public function getPoi(): array         { return $this->toArray($this->point_d_interet); }
-    public function getEquipements(): array { return $this->toArray($this->equipement); }
-    public function getAttentions(): array  { return $this->toArray($this->point_d_attention); }
+    public function getEtapes(): array      { return $this->jsonToArray($this->etapes); }
+    public function getPoi(): array         { return $this->jsonToArray($this->point_d_interet); }
+    public function getEquipements(): array { return $this->jsonToArray($this->equipement); }
+    public function getAttentions(): array  { return $this->jsonToArray($this->point_d_attention); }
 
     public function hasCarteCache(): bool
     {
