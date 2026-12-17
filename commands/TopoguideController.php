@@ -61,4 +61,59 @@ class TopoguideController extends Controller
         $this->stdout("Cache purgé pour $count entrées inactives/supprimées.\n");
         return ExitCode::OK;
     }
+
+    /**
+     * Diagnostique les champs JSON d'une fiche : type PHP après décodage Yii2,
+     * valeur brute, et résultat de chaque accesseur.
+     *
+     * @param string $id  syndic_object_id ou id de la fiche (ex: ITIAQU064V5C5L64)
+     */
+    public function actionDiagJson(string $id): int
+    {
+        Yii::$app->language = 'fr';
+        $model = Itineraire::findOne(['id' => $id]) ?? Itineraire::findOne(['syndic_object_id' => $id]);
+
+        if (!$model) {
+            $this->stderr("Fiche introuvable : $id\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+
+        $jsonFields = [
+            'photo', 'etapes', 'difficulte', 'type', 'typologie',
+            'locomotion', 'duree', 'equipement', 'point_d_interet',
+            'point_d_attention', 'label', 'thematique', 'type_cible',
+            'type_public', 'zonemontagne', 'qualification', 'paysage_dominant',
+        ];
+
+        $this->stdout("\n=== Champs JSON — $id ===\n\n");
+        foreach ($jsonFields as $field) {
+            $val     = $model->$field;
+            $phpType = gettype($val);
+            $preview = is_array($val)
+                ? json_encode($val, JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR)
+                : (string)($val ?? 'NULL');
+            if (mb_strlen($preview) > 120) {
+                $preview = mb_substr($preview, 0, 120) . '…';
+            }
+            $this->stdout(sprintf("%-26s %-8s %s\n", $field, $phpType, $preview));
+        }
+
+        $accessors = [
+            'getTitle', 'getDifficulteVal', 'getTypeVal', 'getDureeVal',
+            'getBoucleVal', 'getLocomotionVal',
+        ];
+
+        $this->stdout("\n=== Accesseurs ===\n\n");
+        foreach ($accessors as $method) {
+            try {
+                $result = $model->$method();
+                $this->stdout(sprintf("%-26s OK   %s\n", $method . '()', $result));
+            } catch (\Throwable $e) {
+                $this->stdout(sprintf("%-26s FAIL %s\n", $method . '()', $e->getMessage()));
+            }
+        }
+
+        $this->stdout("\n");
+        return ExitCode::OK;
+    }
 }
